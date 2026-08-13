@@ -1,0 +1,58 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cold-chain monitoring that learned to doubt its own sensors</title><style>
+*{box-sizing:border-box}
+:root{
+  --parchment:#fef9ef; --card:#f5eee1; --ink:#111111; --body:#333333;
+  --soft:#515151; --line:rgba(17,17,17,.16); --cyan:#5ac1e5; --cyan-soft:#e8f3f8;
+  --dark:#2b2622; --bad:#b91c1c;
+  --sans:"Space Grotesk",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  --mono:"Space Mono","Courier New",ui-monospace,monospace;
+}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--parchment);color:var(--body);font:16px/1.65 var(--sans);
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:820px;margin:0 auto;padding:64px 32px}
+.eyebrow{font-family:var(--mono);font-size:.76rem;letter-spacing:.20em;text-transform:uppercase;
+  color:var(--cyan);font-weight:700;margin-bottom:16px}
+h1{font-size:clamp(1.9rem,4.6vw,2.9rem);line-height:1.08;margin:0 0 16px;letter-spacing:-.02em;
+  color:var(--ink);font-weight:700}
+h2{font-family:var(--mono);font-size:.92rem;font-weight:700;letter-spacing:.20em;text-transform:uppercase;
+  color:var(--cyan);margin:48px 0 14px;padding-bottom:7px;border-bottom:1px solid var(--line)}
+h3{font-size:1.08rem;color:var(--ink);margin:30px 0 8px;font-weight:700}
+.tagline{font-size:1.2rem;color:var(--ink);margin:0 0 10px}
+.role{font-family:var(--mono);font-size:.8rem;color:var(--soft);margin-bottom:34px}
+p{margin:0 0 15px;max-width:40em}
+.lede{font-size:1.06rem;color:var(--ink)}
+ul{margin:0 0 15px;padding-left:20px;max-width:40em}li{margin-bottom:9px}
+strong{color:var(--ink)}
+code{font-family:var(--mono);font-size:.85em;background:var(--card);color:var(--ink);
+  padding:1px 6px;border-radius:4px;border:1px solid var(--line)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:26px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:15px}
+.stat b{display:block;font-family:var(--mono);font-size:1.55rem;line-height:1.15;color:var(--ink)}
+.stat span{font-size:.71rem;color:var(--ink);text-transform:uppercase;letter-spacing:.09em;font-weight:600}
+.flow{display:flex;flex-wrap:wrap;gap:9px;margin:24px 0}
+.step{flex:1 1 150px;background:var(--card);border:1px solid var(--line);
+  border-left:3px solid var(--cyan);border-radius:8px;padding:14px}
+.step b{display:block;font-family:var(--mono);font-size:.68rem;text-transform:uppercase;
+  letter-spacing:.12em;color:var(--cyan);margin-bottom:6px}
+.step span{font-size:.86rem;color:var(--ink)}
+.decision{background:var(--card);border:1px solid var(--line);border-radius:8px;
+  padding:20px 24px;margin:22px 0}
+.decision h3{margin-top:0}
+.decision .why{font-size:.93rem;color:var(--body);border-left:3px solid var(--cyan);
+  padding-left:14px;margin-top:12px}
+.note{background:var(--cyan-soft);border-left:3px solid var(--cyan);border-radius:0 8px 8px 0;
+  padding:15px 19px;margin:22px 0;font-size:.93rem;color:var(--ink);max-width:40em}
+.stack{font-family:var(--mono);font-size:.84rem;color:var(--ink);background:var(--card);
+  border:1px solid var(--line);border-radius:8px;padding:15px 18px;margin:20px 0}
+.toc{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin-top:30px}
+.toc a{display:block;background:var(--card);border:1px solid var(--line);border-radius:8px;
+  padding:20px;text-decoration:none;color:var(--body)}
+.toc a:hover{border-color:var(--cyan)}
+.toc b{display:block;font-size:1.03rem;margin-bottom:7px;color:var(--ink)}
+.toc span{font-size:.86rem}
+a{color:#0e7490;text-decoration-color:var(--cyan)}
+footer{margin-top:64px;padding-top:22px;border-top:1px solid var(--line);
+  font-size:.85rem;color:var(--soft)}
+@media print{.wrap{max-width:100%;padding:0}a{color:inherit}}
+</style></head><body><div class="wrap"><div class="eyebrow">Case study</div><h1>Cold-chain monitoring that learned to doubt its own sensors</h1><p class="tagline">Temperature monitoring across 12 sites, where the hardest problem was not the temperature.</p><p class="role">Design and implementation · Node.js, SQL, LLM extraction</p><h2>The problem</h2><p class="lede">Refrigeration sensors across a dozen sites generate a constant stream of alerts. Food safety depends on someone acting on them. The failure mode is not a missed alert — it is <strong>alert fatigue</strong>: a flaky sensor generates dozens of false alarms, managers learn that these alerts are usually nothing, and the real one arrives into an audience that has stopped looking.</p><h2>What I built</h2><div class="flow"><div class="step"><b>Ingest</b><span>Alerts and telemetry, with LLM extraction from unstructured vendor mail</span></div><div class="step"><b>Sensor health</b><span>Per-sensor reliability scored from its own history</span></div><div class="step"><b>Route</b><span>Throttle, suppress, group — or escalate</span></div><div class="step"><b>Close the loop</b><span>One-click manager feedback resolves the incident</span></div></div><h2>The decisions that mattered</h2><div class="decision"><h3>The system evaluates the sensor before it bothers a human</h3><p>Each sensor carries a reliability status derived from its own event history. A sensor that has been crying wolf routes to a daily digest instead of a real-time alert; a reliable sensor firing is treated as real.</p><div class="why"><strong>Why it mattered.</strong> This is the difference between a monitoring system and an alarm. Without it, the noisiest hardware gets the most attention, which is exactly backwards — and it trains people to ignore the channel.</div></div><div class="decision"><h3>Managers resolve incidents from the email, in one click</h3><p>Feedback buttons in the alert write back through a signed webhook, closing the incident and recording whether it was real.</p><div class="why"><strong>Why it mattered.</strong> Database access is restricted to the dev team, so anything requiring a login would never get done. It also produces the labelled data the reliability scoring needs — the loop feeds itself.</div></div><div class="decision"><h3>A heartbeat auditor watches for silence</h3><p>An hourly job compares each site's alert volume against its own baseline and raises when a site goes quiet.</p><div class="why"><strong>Why it mattered.</strong> A monitoring system that only reacts to alerts cannot detect the worst failure: alerts stopping. Silence is indistinguishable from everything being fine, and it looks better on a dashboard.</div></div><h2>The bug worth describing</h2><p>Roughly 40% of one site's alerts were being dropped. The pipeline reported success throughout — no errors, no retries, no gap visible in any metric. The cause was a deduplication check using a substring search where it should have used an exact match: a new alert whose identifier happened to contain an older one was silently classified as a duplicate.</p><p>I found it by reconciling the raw inbox against what had been stored, rather than trusting the pipeline's own success reporting. After fixing the match, I backfilled the incidents it had swallowed.</p><div class="note"><strong>What I took from it:</strong> a health check that measures whether the job ran is not a health check. It has to measure whether the data arrived. Those are different claims and only the second one matters.</div><div class="stack"><strong>Stack</strong> — Node.js, PostgreSQL, LLM extraction, HMAC-signed webhooks, scheduled auditors.</div><footer>Fabian Guiliani · Backend &amp; Data Engineer · Atlanta, GA<br>Systems I designed and operate. Described at the level of engineering decisions — no employer data, figures rounded or relative.</footer></div></body></html>

@@ -1,0 +1,58 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Case studies — Fabian Guiliani</title><style>
+*{box-sizing:border-box}
+:root{
+  --parchment:#fef9ef; --card:#f5eee1; --ink:#111111; --body:#333333;
+  --soft:#515151; --line:rgba(17,17,17,.16); --cyan:#5ac1e5; --cyan-soft:#e8f3f8;
+  --dark:#2b2622; --bad:#b91c1c;
+  --sans:"Space Grotesk",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  --mono:"Space Mono","Courier New",ui-monospace,monospace;
+}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--parchment);color:var(--body);font:16px/1.65 var(--sans);
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:820px;margin:0 auto;padding:64px 32px}
+.eyebrow{font-family:var(--mono);font-size:.76rem;letter-spacing:.20em;text-transform:uppercase;
+  color:var(--cyan);font-weight:700;margin-bottom:16px}
+h1{font-size:clamp(1.9rem,4.6vw,2.9rem);line-height:1.08;margin:0 0 16px;letter-spacing:-.02em;
+  color:var(--ink);font-weight:700}
+h2{font-family:var(--mono);font-size:.92rem;font-weight:700;letter-spacing:.20em;text-transform:uppercase;
+  color:var(--cyan);margin:48px 0 14px;padding-bottom:7px;border-bottom:1px solid var(--line)}
+h3{font-size:1.08rem;color:var(--ink);margin:30px 0 8px;font-weight:700}
+.tagline{font-size:1.2rem;color:var(--ink);margin:0 0 10px}
+.role{font-family:var(--mono);font-size:.8rem;color:var(--soft);margin-bottom:34px}
+p{margin:0 0 15px;max-width:40em}
+.lede{font-size:1.06rem;color:var(--ink)}
+ul{margin:0 0 15px;padding-left:20px;max-width:40em}li{margin-bottom:9px}
+strong{color:var(--ink)}
+code{font-family:var(--mono);font-size:.85em;background:var(--card);color:var(--ink);
+  padding:1px 6px;border-radius:4px;border:1px solid var(--line)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:26px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:15px}
+.stat b{display:block;font-family:var(--mono);font-size:1.55rem;line-height:1.15;color:var(--ink)}
+.stat span{font-size:.71rem;color:var(--ink);text-transform:uppercase;letter-spacing:.09em;font-weight:600}
+.flow{display:flex;flex-wrap:wrap;gap:9px;margin:24px 0}
+.step{flex:1 1 150px;background:var(--card);border:1px solid var(--line);
+  border-left:3px solid var(--cyan);border-radius:8px;padding:14px}
+.step b{display:block;font-family:var(--mono);font-size:.68rem;text-transform:uppercase;
+  letter-spacing:.12em;color:var(--cyan);margin-bottom:6px}
+.step span{font-size:.86rem;color:var(--ink)}
+.decision{background:var(--card);border:1px solid var(--line);border-radius:8px;
+  padding:20px 24px;margin:22px 0}
+.decision h3{margin-top:0}
+.decision .why{font-size:.93rem;color:var(--body);border-left:3px solid var(--cyan);
+  padding-left:14px;margin-top:12px}
+.note{background:var(--cyan-soft);border-left:3px solid var(--cyan);border-radius:0 8px 8px 0;
+  padding:15px 19px;margin:22px 0;font-size:.93rem;color:var(--ink);max-width:40em}
+.stack{font-family:var(--mono);font-size:.84rem;color:var(--ink);background:var(--card);
+  border:1px solid var(--line);border-radius:8px;padding:15px 18px;margin:20px 0}
+.toc{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin-top:30px}
+.toc a{display:block;background:var(--card);border:1px solid var(--line);border-radius:8px;
+  padding:20px;text-decoration:none;color:var(--body)}
+.toc a:hover{border-color:var(--cyan)}
+.toc b{display:block;font-size:1.03rem;margin-bottom:7px;color:var(--ink)}
+.toc span{font-size:.86rem}
+a{color:#0e7490;text-decoration-color:var(--cyan)}
+footer{margin-top:64px;padding-top:22px;border-top:1px solid var(--line);
+  font-size:.85rem;color:var(--soft)}
+@media print{.wrap{max-width:100%;padding:0}a{color:inherit}}
+</style></head><body><div class="wrap"><div class="eyebrow">Fabian Guiliani · Backend &amp; Data Engineer</div><h1>Case studies</h1><p class="tagline">Systems I designed and operate for a 12-location restaurant group — described at the level of engineering decisions.</p><p class="role">Atlanta, GA · fabianguiliani1997@gmail.com</p><p class="lede">Each of these solves a problem any multi-site food-service operation has: getting data out of vendor systems that were not built to share it, turning it into something a manager will act on, and delivering it without becoming noise. The designs are mine and they generalise; the details here are deliberately free of any employer data.</p><div class="toc"><a href="warehouse.html"><b>Building an analytics warehouse that survives being reloaded</b><span>A layered PostgreSQL warehouse for a 12-location restaurant group: ~850 relations, ~20 million rows, four databases.</span></a><a href="llm-guardrails.html"><b>An LLM reporting layer people still trusted in month three</b><span>Automated analysis that managers act on, built so the model cannot invent a number.</span></a><a href="report-blocks.html"><b>Report architecture where a failed job degrades the email instead of blocking it</b><span>Nine analytics jobs feeding sections into existing emails, with no scheduling logic in the sender.</span></a><a href="cold-chain.html"><b>Cold-chain monitoring that learned to doubt its own sensors</b><span>Temperature monitoring across 12 sites, where the hardest problem was not the temperature.</span></a><a href="vendor-apis.html"><b>Integrating vendor APIs that were never meant to be integrated</b><span>Reverse-engineering an undocumented API, and the resilience layer every integration needs by week three.</span></a><a href="magic-links.html"><b>One-click approvals for people who will never log in</b><span>Managers approving from email at 11pm, without an account and without touching a database.</span></a><a href="rollout.html"><b>How anything gets turned on</b><span>A release discipline for automation that reaches real people, and why it is worth the extra weeks.</span></a></div><h2>Code</h2><p>Five standalone libraries implementing the patterns above, written clean-room and independently runnable — retries and rate limiting, a layered Postgres warehouse kit, signed magic links, the LLM guardrail pipeline, and a read-only database server for LLMs. 210 tests, all offline. <a href="https://github.com/fabianguiliani">github.com/fabianguiliani</a></p><footer>Fabian Guiliani · Backend &amp; Data Engineer · Atlanta, GA<br>Systems I designed and operate. Described at the level of engineering decisions — no employer data, figures rounded or relative.</footer></div></body></html>

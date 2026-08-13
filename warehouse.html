@@ -1,0 +1,58 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Building an analytics warehouse that survives being reloaded</title><style>
+*{box-sizing:border-box}
+:root{
+  --parchment:#fef9ef; --card:#f5eee1; --ink:#111111; --body:#333333;
+  --soft:#515151; --line:rgba(17,17,17,.16); --cyan:#5ac1e5; --cyan-soft:#e8f3f8;
+  --dark:#2b2622; --bad:#b91c1c;
+  --sans:"Space Grotesk",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  --mono:"Space Mono","Courier New",ui-monospace,monospace;
+}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--parchment);color:var(--body);font:16px/1.65 var(--sans);
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:820px;margin:0 auto;padding:64px 32px}
+.eyebrow{font-family:var(--mono);font-size:.76rem;letter-spacing:.20em;text-transform:uppercase;
+  color:var(--cyan);font-weight:700;margin-bottom:16px}
+h1{font-size:clamp(1.9rem,4.6vw,2.9rem);line-height:1.08;margin:0 0 16px;letter-spacing:-.02em;
+  color:var(--ink);font-weight:700}
+h2{font-family:var(--mono);font-size:.92rem;font-weight:700;letter-spacing:.20em;text-transform:uppercase;
+  color:var(--cyan);margin:48px 0 14px;padding-bottom:7px;border-bottom:1px solid var(--line)}
+h3{font-size:1.08rem;color:var(--ink);margin:30px 0 8px;font-weight:700}
+.tagline{font-size:1.2rem;color:var(--ink);margin:0 0 10px}
+.role{font-family:var(--mono);font-size:.8rem;color:var(--soft);margin-bottom:34px}
+p{margin:0 0 15px;max-width:40em}
+.lede{font-size:1.06rem;color:var(--ink)}
+ul{margin:0 0 15px;padding-left:20px;max-width:40em}li{margin-bottom:9px}
+strong{color:var(--ink)}
+code{font-family:var(--mono);font-size:.85em;background:var(--card);color:var(--ink);
+  padding:1px 6px;border-radius:4px;border:1px solid var(--line)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:26px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:15px}
+.stat b{display:block;font-family:var(--mono);font-size:1.55rem;line-height:1.15;color:var(--ink)}
+.stat span{font-size:.71rem;color:var(--ink);text-transform:uppercase;letter-spacing:.09em;font-weight:600}
+.flow{display:flex;flex-wrap:wrap;gap:9px;margin:24px 0}
+.step{flex:1 1 150px;background:var(--card);border:1px solid var(--line);
+  border-left:3px solid var(--cyan);border-radius:8px;padding:14px}
+.step b{display:block;font-family:var(--mono);font-size:.68rem;text-transform:uppercase;
+  letter-spacing:.12em;color:var(--cyan);margin-bottom:6px}
+.step span{font-size:.86rem;color:var(--ink)}
+.decision{background:var(--card);border:1px solid var(--line);border-radius:8px;
+  padding:20px 24px;margin:22px 0}
+.decision h3{margin-top:0}
+.decision .why{font-size:.93rem;color:var(--body);border-left:3px solid var(--cyan);
+  padding-left:14px;margin-top:12px}
+.note{background:var(--cyan-soft);border-left:3px solid var(--cyan);border-radius:0 8px 8px 0;
+  padding:15px 19px;margin:22px 0;font-size:.93rem;color:var(--ink);max-width:40em}
+.stack{font-family:var(--mono);font-size:.84rem;color:var(--ink);background:var(--card);
+  border:1px solid var(--line);border-radius:8px;padding:15px 18px;margin:20px 0}
+.toc{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin-top:30px}
+.toc a{display:block;background:var(--card);border:1px solid var(--line);border-radius:8px;
+  padding:20px;text-decoration:none;color:var(--body)}
+.toc a:hover{border-color:var(--cyan)}
+.toc b{display:block;font-size:1.03rem;margin-bottom:7px;color:var(--ink)}
+.toc span{font-size:.86rem}
+a{color:#0e7490;text-decoration-color:var(--cyan)}
+footer{margin-top:64px;padding-top:22px;border-top:1px solid var(--line);
+  font-size:.85rem;color:var(--soft)}
+@media print{.wrap{max-width:100%;padding:0}a{color:inherit}}
+</style></head><body><div class="wrap"><div class="eyebrow">Case study</div><h1>Building an analytics warehouse that survives being reloaded</h1><p class="tagline">A layered PostgreSQL warehouse for a 12-location restaurant group: ~850 relations, ~20 million rows, four databases.</p><p class="role">Design and implementation · Postgres, Node.js · ongoing</p><h2>The problem</h2><p class="lede">Operational data arrived from eight vendor systems — point of sale, invoicing, labor, scheduling, IoT sensors, guest feedback, catering, reservations — each with its own shape, its own idea of what a "location" is, and its own habit of changing without notice. Reports were built directly against whatever each vendor returned. Two dashboards could disagree about revenue and nobody could say which was right.</p><h2>What I built</h2><div class="flow"><div class="step"><b>1 · Raw</b><span>Vendor payloads stored exactly as received, append-only</span></div><div class="step"><b>2 · Core</b><span>Conformed dimensions and facts, one definition each</span></div><div class="step"><b>3 · Marts</b><span>The only surface reports are allowed to read</span></div></div><p>The raw layer is not optional and it is not a backup. When a transform has a bug — and it will — you re-derive from raw instead of re-pulling from a vendor whose data has since changed. It is also the only honest answer to "why was this number different last month?"</p><h2>The decisions that mattered</h2><div class="decision"><h3>The grain is stated once and enforced by a constraint</h3><p>Every fact table declares its grain in a comment and enforces it with a unique key on the source system's natural identifiers. Loads are upserts against that key.</p><div class="why"><strong>Why it mattered.</strong> That single constraint is the entire difference between a pipeline you can safely re-run and one you cannot. Reloading a day becomes idempotent instead of doubling it — which means backfills, corrections and retries stop being dangerous operations.</div></div><div class="decision"><h3>Bulk loads use array unnesting, not multi-row VALUES</h3><p>Each column is passed as one array parameter and unnested server-side, so a batch of any size is one round trip with a constant parameter count.</p><div class="why"><strong>Why it mattered.</strong> The obvious approach — one INSERT with many VALUES tuples — hits Postgres' 65,535 parameter ceiling at around 6,500 rows of ten columns, and produces a query plan the size of a novel. Unnesting removes the ceiling entirely and keeps ingestion lag under a minute.</div></div><div class="decision"><h3>Upserts suppress no-op writes</h3><p>The conflict clause only updates when the incoming row actually differs from the stored one.</p><div class="why"><strong>Why it mattered.</strong> Without it, a nightly reload that changes nothing still rewrites every row: new tuple versions, write-ahead log, index churn and a vacuum bill. Worse, the "last updated" timestamp stops meaning anything, which quietly breaks every downstream freshness check.</div></div><div class="decision"><h3>A missing cost is null, never zero</h3><p>Cost columns are nullable, and every margin figure ships next to the percentage of revenue that actually had a cost attached.</p><div class="why"><strong>Why it mattered.</strong> Zero is a lie that reports 100% margin. A margin computed over 60% cost coverage is not a margin, and the consumer deserves to be able to tell. Coverage travels with the number rather than living in a footnote nobody reads.</div></div><div class="decision"><h3>Products are a slowly changing dimension, not an overwrite</h3><p>Item price and category changes create a new version with a validity window; fact loads resolve the version that was in effect at the time of sale.</p><div class="why"><strong>Why it mattered.</strong> Overwriting silently rewrites history. Last year's report re-runs with this year's price, every historical margin shifts, and nobody notices until an auditor does.</div></div><h2>Result</h2><div class="stats"><div class="stat"><b>~850</b><span>Relations</span></div><div class="stat"><b>~20M</b><span>Rows</span></div><div class="stat"><b>4</b><span>Databases</span></div><div class="stat"><b>&lt;1 min</b><span>Ingestion lag</span></div><div class="stat"><b>97.4%</b><span>Cost coverage</span></div></div><p>Reports read one definition of location, item and date. Reloads are safe. The cost crosswalk between point-of-sale lines and supplier invoices reaches 97.4% of revenue, which made true per-item margin possible for the first time.</p><div class="stack"><strong>Stack</strong> — PostgreSQL (serverless), Node.js, SQL, materialized views, advisory-locked migrations with checksum verification, least-privilege roles.</div><h2>What I would do differently</h2><p>I claimed a whole schema for one domain early on, and it ended up holding six domains' tables. Nothing broke, but every later attempt to group things by schema produced wrong answers. A schema is a namespace, not a bounded context — I now name the context explicitly rather than inferring it from where a table happens to live.</p><footer>Fabian Guiliani · Backend &amp; Data Engineer · Atlanta, GA<br>Systems I designed and operate. Described at the level of engineering decisions — no employer data, figures rounded or relative.</footer></div></body></html>

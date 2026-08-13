@@ -1,0 +1,58 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>An LLM reporting layer people still trusted in month three</title><style>
+*{box-sizing:border-box}
+:root{
+  --parchment:#fef9ef; --card:#f5eee1; --ink:#111111; --body:#333333;
+  --soft:#515151; --line:rgba(17,17,17,.16); --cyan:#5ac1e5; --cyan-soft:#e8f3f8;
+  --dark:#2b2622; --bad:#b91c1c;
+  --sans:"Space Grotesk",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  --mono:"Space Mono","Courier New",ui-monospace,monospace;
+}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--parchment);color:var(--body);font:16px/1.65 var(--sans);
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:820px;margin:0 auto;padding:64px 32px}
+.eyebrow{font-family:var(--mono);font-size:.76rem;letter-spacing:.20em;text-transform:uppercase;
+  color:var(--cyan);font-weight:700;margin-bottom:16px}
+h1{font-size:clamp(1.9rem,4.6vw,2.9rem);line-height:1.08;margin:0 0 16px;letter-spacing:-.02em;
+  color:var(--ink);font-weight:700}
+h2{font-family:var(--mono);font-size:.92rem;font-weight:700;letter-spacing:.20em;text-transform:uppercase;
+  color:var(--cyan);margin:48px 0 14px;padding-bottom:7px;border-bottom:1px solid var(--line)}
+h3{font-size:1.08rem;color:var(--ink);margin:30px 0 8px;font-weight:700}
+.tagline{font-size:1.2rem;color:var(--ink);margin:0 0 10px}
+.role{font-family:var(--mono);font-size:.8rem;color:var(--soft);margin-bottom:34px}
+p{margin:0 0 15px;max-width:40em}
+.lede{font-size:1.06rem;color:var(--ink)}
+ul{margin:0 0 15px;padding-left:20px;max-width:40em}li{margin-bottom:9px}
+strong{color:var(--ink)}
+code{font-family:var(--mono);font-size:.85em;background:var(--card);color:var(--ink);
+  padding:1px 6px;border-radius:4px;border:1px solid var(--line)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:26px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:15px}
+.stat b{display:block;font-family:var(--mono);font-size:1.55rem;line-height:1.15;color:var(--ink)}
+.stat span{font-size:.71rem;color:var(--ink);text-transform:uppercase;letter-spacing:.09em;font-weight:600}
+.flow{display:flex;flex-wrap:wrap;gap:9px;margin:24px 0}
+.step{flex:1 1 150px;background:var(--card);border:1px solid var(--line);
+  border-left:3px solid var(--cyan);border-radius:8px;padding:14px}
+.step b{display:block;font-family:var(--mono);font-size:.68rem;text-transform:uppercase;
+  letter-spacing:.12em;color:var(--cyan);margin-bottom:6px}
+.step span{font-size:.86rem;color:var(--ink)}
+.decision{background:var(--card);border:1px solid var(--line);border-radius:8px;
+  padding:20px 24px;margin:22px 0}
+.decision h3{margin-top:0}
+.decision .why{font-size:.93rem;color:var(--body);border-left:3px solid var(--cyan);
+  padding-left:14px;margin-top:12px}
+.note{background:var(--cyan-soft);border-left:3px solid var(--cyan);border-radius:0 8px 8px 0;
+  padding:15px 19px;margin:22px 0;font-size:.93rem;color:var(--ink);max-width:40em}
+.stack{font-family:var(--mono);font-size:.84rem;color:var(--ink);background:var(--card);
+  border:1px solid var(--line);border-radius:8px;padding:15px 18px;margin:20px 0}
+.toc{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin-top:30px}
+.toc a{display:block;background:var(--card);border:1px solid var(--line);border-radius:8px;
+  padding:20px;text-decoration:none;color:var(--body)}
+.toc a:hover{border-color:var(--cyan)}
+.toc b{display:block;font-size:1.03rem;margin-bottom:7px;color:var(--ink)}
+.toc span{font-size:.86rem}
+a{color:#0e7490;text-decoration-color:var(--cyan)}
+footer{margin-top:64px;padding-top:22px;border-top:1px solid var(--line);
+  font-size:.85rem;color:var(--soft)}
+@media print{.wrap{max-width:100%;padding:0}a{color:inherit}}
+</style></head><body><div class="wrap"><div class="eyebrow">Case study</div><h1>An LLM reporting layer people still trusted in month three</h1><p class="tagline">Automated analysis that managers act on, built so the model cannot invent a number.</p><p class="role">Design and implementation · LLM pipeline, SQL, Node.js</p><h2>The problem</h2><p class="lede">Putting a language model in a reporting pipeline is easy. Putting one there that people still trust three months later is not. Two failure modes kill it, and neither is the one people expect.</p><p>The first is a <strong>confident wrong number</strong>. A report saying revenue fell 14% when it fell 11% is indistinguishable from a correct one until somebody checks — and once people have been burned, they stop reading entirely.</p><p>The second is subtler: a model asked "what's interesting?" always finds something. A report that goes out every single day is noise. Readers learn within two weeks to ignore it, and then a real problem arrives and nobody opens the email.</p><h2>The rules</h2><div class="flow"><div class="step"><b>1</b><span>Significance decided in code, before the prompt</span></div><div class="step"><b>2</b><span>The model never computes</span></div><div class="step"><b>3</b><span>Output validated against a schema</span></div><div class="step"><b>4</b><span>Every number must trace to a supplied fact</span></div><div class="step"><b>5</b><span>A supervisor pass scores the result</span></div><div class="step"><b>6</b><span>A human gate before anything reaches a recipient</span></div></div><h2>The decisions that mattered</h2><div class="decision"><h3>The model never calculates</h3><p>Every figure is computed in SQL upstream and handed to the model as a fact. Its job is to select, explain and prioritise — never to derive.</p><div class="why"><strong>Why it mattered.</strong> This is the single constraint that makes the rest possible. Once the model is not producing numbers, verifying them becomes mechanical rather than a matter of trust.</div></div><div class="decision"><h3>Every number in the prose is traced back to a fact</h3><p>The generated text is scanned for figures, and each one is matched against the values the model was given, with tolerance for honest rounding. An unmatched figure fails the run.</p><div class="why"><strong>Why it mattered.</strong> This turns "the model might hallucinate" from a risk you manage with prompt wording into a check that either passes or does not. A hallucinated figure is held for a human instead of shipping.</div></div><div class="decision"><h3>Significance is decided in code, and silence is a feature</h3><p>A movement must clear both an absolute and a relative floor, and — where there is enough history — be unusual for that metric specifically. If nothing clears, the model is never called and no report is sent.</p><div class="why"><strong>Why it mattered.</strong> Relative-only flags a swing from 5 to 7 as "up 40%". Absolute-only flags $400 on $100,000. Both floors together produce the handful of things that are real and worth acting on. And the days with no report are what make the other days worth reading.</div></div><div class="decision"><h3>Prompts are versioned, checksummed and evaluated</h3><p>Prompts live in version control with an explicit version; editing one without bumping the version fails at startup. Every output records which version produced it, and an eval set of adversarial cases gates changes.</p><div class="why"><strong>Why it mattered.</strong> A prompt is deployed logic, and it is the piece every team edits in production without noticing. Without versioning, "the reports got worse last month" is an unanswerable question.</div></div><div class="decision"><h3>Failure is loud</h3><p>An unparseable or unavailable model fails the run and pages someone. It never sends an empty section.</p><div class="why"><strong>Why it mattered.</strong> Silence from a broken pipeline looks exactly like a genuinely quiet day. That ambiguity is how outages last a week.</div></div><div class="note"><strong>The principle underneath all of it:</strong> flagging for the sake of flagging destroys credibility, and credibility is the asset. A system that cries wolf gets switched off — not formally, just by people no longer opening it.</div><div class="stack"><strong>Stack</strong> — Node.js, SQL, JSON Schema validation, LLM via gateway, deterministic pre-filtering, eval harness.</div><p><a href="https://github.com/fabianguiliani/llm-guardrails">A standalone implementation of this pipeline is on GitHub</a> — 37 tests and 10 adversarial eval cases, runnable offline.</p><footer>Fabian Guiliani · Backend &amp; Data Engineer · Atlanta, GA<br>Systems I designed and operate. Described at the level of engineering decisions — no employer data, figures rounded or relative.</footer></div></body></html>
